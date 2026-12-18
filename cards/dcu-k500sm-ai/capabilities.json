@@ -61,9 +61,9 @@
       "summary": "Fixed FP32 AdamW parameters with BF16 autocast on a small public-audio spectral prediction workload. The candidate fuses weight decay and moment/denominator operations while retaining native foreach addcdiv. Limited to the documented shapes and optimizer settings.",
       "source_repo": "tyui99/k100-omni-asr",
       "repo_path": "experiments/adamw",
-      "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full training and distributed training unverified.",
+      "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full training and distributed training unverified. Independent second-device reproduction: 32/32 matched trajectory checks; cold/warm cycle reductions 22.6%/26.3%.",
       "verified_by": "local-hw",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/edc5197d781fb6253492600208ec76b30c7bb145/experiments/adamw/README.md"
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/d9952dc0aede6bfd3fafad5a72de691a7771ddc1/experiments/adamw/README.md"
     },
     {
       "id": "k500-pcie-rccl-diagnostics",
