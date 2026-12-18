@@ -64,6 +64,27 @@
       "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full training and distributed training unverified.",
       "verified_by": "local-hw",
       "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/edc5197d781fb6253492600208ec76b30c7bb145/experiments/adamw/README.md"
+    },
+    {
+      "id": "k500-pcie-rccl-diagnostics",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 PCIe peer copy and RCCL graph diagnostics",
+      "name": "K500 PCIe peer copy and RCCL graph diagnostics",
+      "kind": "tool",
+      "type": "communication-diagnostic",
+      "tasks": [
+        "p2p",
+        "hip",
+        "rccl",
+        "tensor-parallel",
+        "training"
+      ],
+      "summary": "Two-card PCIe topology, bidirectional device copy and HIP peer-copy, FP32/BF16 AllReduce, and static communication graph replay with exact output checks.",
+      "source_repo": "tyui99/k100-omni-asr",
+      "repo_path": "experiments/communication",
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/12050711e9e28d2d9b6358927ac7e94a377ce80d/experiments/communication/README.md",
+      "reference_metrics": "Two K500SM_AI, DTK 26.04: 64 MiB HIP peer copy 13.75–13.80 GB/s, FP32 AllReduce 11.12 GB/s; 4 KiB BF16 AllReduce with input copy under graph replay 118.40 to 56.69 us. Isolated microbenchmarks, no model TP or distributed training claim.",
+      "verified_by": "local-hw"
     }
   ]
 }
