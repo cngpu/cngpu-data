@@ -1,0 +1,69 @@
+{
+  "schema_version": "cngpu-capabilities/v1",
+  "card": "dcu-k500sm-ai",
+  "hardware": "Hygon DCU K500SM_AI (gfx928, 120 CU, DTK 26.04)",
+  "capabilities": [
+    {
+      "id": "k500-omni-asr-serving",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 SGLang-Omni ASR deployment",
+      "name": "K500 SGLang-Omni ASR deployment",
+      "kind": "stack",
+      "type": "serving-stack",
+      "tasks": [
+        "sglang-omni",
+        "asr",
+        "inference",
+        "dtk"
+      ],
+      "summary": "Pinned DTK 26.04 deployment recipe with device preflight, artifact checksums and isolated layered patches. Qwen3-ASR 0.6B single-request reproduction; separate 1.7B benchmark configuration documented.",
+      "source_repo": "tyui99/k100-omni-asr",
+      "repo_path": "README.md",
+      "reference_metrics": "K500SM_AI, DTK 26.04, DAS torch 2.9, SGLang 1.0.0, Omni 35c366d: public audio 10/10 matches with prefix cache on and off.",
+      "verified_by": "local-hw",
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/edc5197d781fb6253492600208ec76b30c7bb145/README.md"
+    },
+    {
+      "id": "k500-batch-invariant-bmm-diagnostic",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 batch-invariant BMM diagnostic",
+      "name": "K500 batch-invariant BMM diagnostic",
+      "kind": "tool",
+      "type": "operator-diagnostic",
+      "tasks": [
+        "sglang",
+        "bmm",
+        "triton",
+        "determinism"
+      ],
+      "summary": "Isolated gfx928 launch-configuration matrix, including dtype, shapes, RHS layouts, split-batch equality, and graph replay. Two devices independently verified with identical input and output hashes.",
+      "source_repo": "tyui99/k100-omni-asr",
+      "repo_path": "experiments/bmm",
+      "reference_metrics": "36/36 combinations per device, FP32/FP16/BF16. Captured copy-and-replay latency reduced 17.4–44.7% versus adapted deterministic BMM for 12 device/shape/dtype combinations. Native BMM remains faster in this microbenchmark.",
+      "verified_by": "local-hw",
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/edc5197d781fb6253492600208ec76b30c7bb145/experiments/bmm/README.md",
+      "verify_cmd": "cd experiments/bmm && SGLANG_BATCH_INVARIANT_OPS_ENABLE_MM_DEEPGEMM=0 python cross_card.py"
+    },
+    {
+      "id": "k500-adamw-spectral-training-recipe",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 AdamW training-cycle diagnostic",
+      "name": "K500 AdamW training-cycle diagnostic",
+      "kind": "recipe",
+      "type": "training-diagnostic",
+      "tasks": [
+        "training",
+        "adamw",
+        "triton",
+        "bf16",
+        "pytorch"
+      ],
+      "summary": "Fixed FP32 AdamW parameters with BF16 autocast on a small public-audio spectral prediction workload. The candidate fuses weight decay and moment/denominator operations while retaining native foreach addcdiv. Limited to the documented shapes and optimizer settings.",
+      "source_repo": "tyui99/k100-omni-asr",
+      "repo_path": "experiments/adamw",
+      "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full training and distributed training unverified.",
+      "verified_by": "local-hw",
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/edc5197d781fb6253492600208ec76b30c7bb145/experiments/adamw/README.md"
+    }
+  ]
+}
