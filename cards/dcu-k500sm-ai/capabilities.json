@@ -17,11 +17,11 @@
         "dtk"
       ],
       "summary": "Pinned DTK 26.04 deployment recipe with device preflight, artifact checksums and isolated layered patches. Qwen3-ASR 0.6B single-request reproduction; separate 1.7B benchmark configuration documented.",
-      "source_repo": "tyui99/k100-omni-asr",
+      "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "README.md",
       "reference_metrics": "K500SM_AI, DTK 26.04, DAS torch 2.9, SGLang 1.0.0, Omni 35c366d: public audio 10/10 matches with prefix cache on and off.",
       "verified_by": "local-hw",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/edc5197d781fb6253492600208ec76b30c7bb145/README.md"
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/edc5197d781fb6253492600208ec76b30c7bb145/README.md"
     },
     {
       "id": "k500-batch-invariant-bmm-diagnostic",
@@ -37,11 +37,11 @@
         "determinism"
       ],
       "summary": "Isolated gfx928 launch-configuration matrix, including dtype, shapes, RHS layouts, split-batch equality, and graph replay. Two devices independently verified with identical input and output hashes.",
-      "source_repo": "tyui99/k100-omni-asr",
+      "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/bmm",
       "reference_metrics": "36/36 combinations per device, FP32/FP16/BF16. Captured copy-and-replay latency reduced 17.4–44.7% versus adapted deterministic BMM for 12 device/shape/dtype combinations. Native BMM remains faster in this microbenchmark.",
       "verified_by": "local-hw",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/edc5197d781fb6253492600208ec76b30c7bb145/experiments/bmm/README.md",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/edc5197d781fb6253492600208ec76b30c7bb145/experiments/bmm/README.md",
       "verify_cmd": "cd experiments/bmm && SGLANG_BATCH_INVARIANT_OPS_ENABLE_MM_DEEPGEMM=0 python cross_card.py"
     },
     {
@@ -59,11 +59,11 @@
         "pytorch"
       ],
       "summary": "Fixed FP32 AdamW parameters with BF16 autocast on a small public-audio spectral prediction workload. The candidate fuses weight decay and moment/denominator operations while retaining native foreach addcdiv. Limited to the documented shapes and optimizer settings.",
-      "source_repo": "tyui99/k100-omni-asr",
+      "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/adamw",
       "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full training and distributed training unverified. Independent second-device reproduction: 32/32 matched trajectory checks; cold/warm cycle reductions 22.6%/26.3%.",
       "verified_by": "local-hw",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/d9952dc0aede6bfd3fafad5a72de691a7771ddc1/experiments/adamw/README.md"
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/d9952dc0aede6bfd3fafad5a72de691a7771ddc1/experiments/adamw/README.md"
     },
     {
       "id": "k500-pcie-rccl-diagnostics",
@@ -80,9 +80,9 @@
         "training"
       ],
       "summary": "Two-card PCIe topology, bidirectional device copy and HIP peer-copy, FP32/BF16 AllReduce, and static communication graph replay with exact output checks.",
-      "source_repo": "tyui99/k100-omni-asr",
+      "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/communication",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/12050711e9e28d2d9b6358927ac7e94a377ce80d/experiments/communication/README.md",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/12050711e9e28d2d9b6358927ac7e94a377ce80d/experiments/communication/README.md",
       "reference_metrics": "Two K500SM_AI, DTK 26.04: 64 MiB HIP peer copy 13.75–13.80 GB/s, FP32 AllReduce 11.12 GB/s; 4 KiB BF16 AllReduce with input copy under graph replay 118.40 to 56.69 us. Isolated microbenchmarks, no model TP or distributed training claim.",
       "verified_by": "local-hw"
     },
@@ -101,9 +101,9 @@
         "pytorch"
       ],
       "summary": "Two-rank distributed spectral prediction proxy with fixed global batch and update count, rank-wise parameter equality checks, native and fused AdamW and a DDP bucket overlap comparison.",
-      "source_repo": "tyui99/k100-omni-asr",
+      "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/ddp",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/06f61da00472849d573e0f0519d28b12b8ba4d8d/experiments/ddp/README.md",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/06f61da00472849d573e0f0519d28b12b8ba4d8d/experiments/ddp/README.md",
       "reference_metrics": "Two K500SM_AI, DTK 26.04, global batch 8, 128 steps, two seeds. Native/fused DDP 14.06/11.64 ms per step; same-topology losses and final updates equal. Fused 128/25 MiB buckets 12.07/11.64 ms, measured DDP overlap 0.02/1.40 ms. Single fused 5.08 ms, so DDP is slower at this fixed batch. At fixed global batch 32, DDP fused 13.34 ms vs single fused 10.29 ms; 25/128 MiB overlap 2.17/0.02 ms. All 48 same-topology trajectory checks passed across both batch sizes.",
       "verified_by": "local-hw"
     },
@@ -122,9 +122,9 @@
         "asr"
       ],
       "summary": "MiniCPM-o 4.5 non-session text-output and transcription service with a fixed stage placement on one or two K500SM_AI cards, explicit process memory reservations, RCCL and Decode graph comparison.",
-      "source_repo": "tyui99/k100-omni-asr",
+      "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/tp2",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/2ec4885015bceef1b63860e9aaeff59c4a8b32ab/experiments/tp2/README.md",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/2ec4885015bceef1b63860e9aaeff59c4a8b32ab/experiments/tp2/README.md",
       "reference_metrics": "DTK 26.04, BF16 MiniCPM-o 4.5. C4 text TP1/TP2 graph 58.36/94.46 tokens/s (two runs each), TP2 eager 47.12 tokens/s (one run). 320 measured requests, text and Chinese matched across arms; English small-set errors differed. Non-session text-output scope.",
       "verified_by": "local-hw"
     }
