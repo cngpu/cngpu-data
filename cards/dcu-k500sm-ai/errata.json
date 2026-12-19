@@ -1,0 +1,32 @@
+{
+  "schema_version": "cngpu-kb/v2",
+  "hardware": "Hygon DCU K500SM_AI (gfx928, 120 CU, DTK 26.04)",
+  "entries": [
+    {
+      "id": "K500SM-AI-BMM-001",
+      "arch": "gfx928",
+      "sdk": "DTK 26.04",
+      "title": "SGLang 1.0.0 batch-invariant FP32 BMM exceeds shared memory with a contiguous RHS",
+      "tags": ["sglang", "triton", "bmm", "batch-invariance"],
+      "symptom_patterns": ["bmm_kernel_persistent", "66048.*65536"],
+      "root_cause": "With Triton 3.5.1 DAS and DeepGEMM disabled, FP32 (8,127,64) x (8,64,127) with a contiguous right operand requires 66048 bytes at three stages. The limit is 65536 bytes. The same values in a transposed view pass.",
+      "fix": "For this FP32 specialization, keep BLOCK_SIZE_K=32 and reduce num_stages from 3 to 1. Verify both layouts in an isolated process. This does not establish a speedup or end-to-end determinism.",
+      "evidence": "https://github.com/tyui99/hygon-k500-infra/blob/a09d2e2750a43076a34d2b65b62e22c67946a86c/experiments/qkv/README.md#bmm-共享内存复现",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "verified_by": "local-hw",
+      "probe": {
+        "kind": "none",
+        "suite": "static",
+        "impl": null,
+        "timeout_s": 0,
+        "positive_signal": "OutOfResources with 66048 bytes required and 65536 available for the FP32 reproducer",
+        "calibrated_positive": null
+      },
+      "apply": {
+        "env": {},
+        "build_flags": [],
+        "patches": []
+      }
+    }
+  ]
+}
