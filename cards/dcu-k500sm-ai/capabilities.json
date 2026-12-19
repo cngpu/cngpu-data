@@ -1,0 +1,133 @@
+{
+  "schema_version": "cngpu-capabilities/v1",
+  "card": "dcu-k500sm-ai",
+  "hardware": "Hygon DCU K500SM_AI (gfx928, 120 CU, DTK 26.04)",
+  "capabilities": [
+    {
+      "id": "k500-omni-asr-serving",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 SGLang-Omni ASR deployment",
+      "name": "K500 SGLang-Omni ASR deployment",
+      "kind": "stack",
+      "type": "serving-stack",
+      "tasks": [
+        "sglang-omni",
+        "asr",
+        "inference",
+        "dtk"
+      ],
+      "summary": "Pinned DTK 26.04 deployment recipe with device preflight, artifact checksums and isolated layered patches. Qwen3-ASR 0.6B single-request reproduction; separate 1.7B benchmark configuration documented.",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "repo_path": "README.md",
+      "reference_metrics": "K500SM_AI, DTK 26.04, DAS torch 2.9, SGLang 1.0.0, Omni 35c366d: public audio 10/10 matches with prefix cache on and off.",
+      "verified_by": "local-hw",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/edc5197d781fb6253492600208ec76b30c7bb145/README.md"
+    },
+    {
+      "id": "k500-batch-invariant-bmm-diagnostic",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 batch-invariant BMM diagnostic",
+      "name": "K500 batch-invariant BMM diagnostic",
+      "kind": "tool",
+      "type": "operator-diagnostic",
+      "tasks": [
+        "sglang",
+        "bmm",
+        "triton",
+        "determinism"
+      ],
+      "summary": "Isolated gfx928 launch-configuration matrix, including dtype, shapes, RHS layouts, split-batch equality, and graph replay. Two devices independently verified with identical input and output hashes.",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "repo_path": "experiments/bmm",
+      "reference_metrics": "36/36 combinations per device, FP32/FP16/BF16. Captured copy-and-replay latency reduced 17.4–44.7% versus adapted deterministic BMM for 12 device/shape/dtype combinations. Native BMM remains faster in this microbenchmark.",
+      "verified_by": "local-hw",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/edc5197d781fb6253492600208ec76b30c7bb145/experiments/bmm/README.md",
+      "verify_cmd": "cd experiments/bmm && SGLANG_BATCH_INVARIANT_OPS_ENABLE_MM_DEEPGEMM=0 python cross_card.py"
+    },
+    {
+      "id": "k500-adamw-spectral-training-recipe",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 AdamW training-cycle diagnostic",
+      "name": "K500 AdamW training-cycle diagnostic",
+      "kind": "recipe",
+      "type": "training-diagnostic",
+      "tasks": [
+        "training",
+        "adamw",
+        "triton",
+        "bf16",
+        "pytorch"
+      ],
+      "summary": "Fixed FP32 AdamW parameters with BF16 autocast on a small public-audio spectral prediction workload. The candidate fuses weight decay and moment/denominator operations while retaining native foreach addcdiv. Limited to the documented shapes and optimizer settings.",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "repo_path": "experiments/adamw",
+      "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full-model training unverified; DDP proxy is recorded separately. Independent second-device reproduction: 32/32 matched trajectory checks; cold/warm cycle reductions 22.6%/26.3%.",
+      "verified_by": "local-hw",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/d9952dc0aede6bfd3fafad5a72de691a7771ddc1/experiments/adamw/README.md"
+    },
+    {
+      "id": "k500-pcie-rccl-diagnostics",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 PCIe peer copy and RCCL graph diagnostics",
+      "name": "K500 PCIe peer copy and RCCL graph diagnostics",
+      "kind": "tool",
+      "type": "communication-diagnostic",
+      "tasks": [
+        "p2p",
+        "hip",
+        "rccl",
+        "tensor-parallel",
+        "training"
+      ],
+      "summary": "Two-card PCIe topology, bidirectional device copy and HIP peer-copy, FP32/BF16 AllReduce, and static communication graph replay with exact output checks.",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "repo_path": "experiments/communication",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/12050711e9e28d2d9b6358927ac7e94a377ce80d/experiments/communication/README.md",
+      "reference_metrics": "Two K500SM_AI, DTK 26.04: 64 MiB HIP peer copy 13.75–13.80 GB/s, FP32 AllReduce 11.12 GB/s; 4 KiB BF16 AllReduce with input copy under graph replay 118.40 to 56.69 us. Isolated microbenchmarks, no model TP or distributed training claim.",
+      "verified_by": "local-hw"
+    },
+    {
+      "id": "k500-ddp-training-diagnostic",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 fixed-global-batch DDP training diagnostic",
+      "name": "K500 fixed-global-batch DDP training diagnostic",
+      "kind": "recipe",
+      "type": "distributed-training-diagnostic",
+      "tasks": [
+        "training",
+        "ddp",
+        "rccl",
+        "adamw",
+        "pytorch"
+      ],
+      "summary": "Two-rank distributed spectral prediction proxy with fixed global batch 8/32/64/128 and update count, rank-wise parameter equality checks, native and fused AdamW, and DDP bucket overlap comparison.",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "repo_path": "experiments/ddp",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/9c7bcd92250da3a2896c4f26c32f143e707b933d/experiments/ddp/README.md",
+      "reference_metrics": "Two K500SM_AI, DTK 26.04, 128 steps, two seeds: at batch 8/32/64/128, fused single/DDP (25 MiB) step times 5.08/11.64, 10.29/13.34, 15.63/16.00, 25.82/21.13 ms. At batch 128, 1.22x speedup, 25/128 MiB DDP overlap 4.46/0.02 ms. All 96 same-topology trajectory checks passed; cross-topology batch 128 maximum relative train-loss difference 13.56%, final validation difference 0.92%. Proxy scope; full-model training unverified.",
+      "verified_by": "local-hw"
+    },
+    {
+      "id": "k500-minicpmo-tp2-serving",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 MiniCPM-o two-card serving recipe",
+      "name": "K500 MiniCPM-o two-card serving recipe",
+      "kind": "recipe",
+      "type": "tensor-parallel-serving",
+      "tasks": [
+        "sglang-omni",
+        "inference",
+        "tensor-parallel",
+        "replicas",
+        "rccl",
+        "asr"
+      ],
+      "summary": "MiniCPM-o 4.5 non-session text-output and transcription service with explicit stage memory reservations, single-card, TP2 and dual independent replicas, static Decode graphs, checkpoint staging and an equal-load ABBA comparison.",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "repo_path": "experiments/replicas",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/de165b23bf08e82fd0d97ee21dd4747886e30b97/experiments/replicas/README.md",
+      "reference_metrics": "DTK 26.04, BF16 MiniCPM-o 4.5. Two cards, fixed capacity 8, ABBA, 384/384 measured requests. C8 text TP2/dual TP1: 168.53/117.39 token/s; TTFT P95 0.238/0.254 s; E2E P95 2.369/3.293 s. Text 192/192 exact; Chinese normalized transcripts matched; English C4 errors higher for TP2 in the small set. Non-session text-output scope.",
+      "verified_by": "local-hw"
+    }
+  ]
+}
