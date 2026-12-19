@@ -106,6 +106,27 @@
       "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/b2d19741a2992188c5aeff824ac52141fd4cc810/experiments/ddp/README.md",
       "reference_metrics": "Two K500SM_AI, DTK 26.04, global batch 8, 128 steps, two seeds. Native/fused DDP 14.06/11.64 ms per step; same-topology losses and final updates equal. Fused 128/25 MiB buckets 12.07/11.64 ms, measured DDP overlap 0.02/1.40 ms. Single fused 5.08 ms, so DDP is slower at this fixed batch.",
       "verified_by": "local-hw"
+    },
+    {
+      "id": "k500-minicpmo-tp2-serving",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 MiniCPM-o tensor-parallel serving recipe",
+      "name": "K500 MiniCPM-o tensor-parallel serving recipe",
+      "kind": "recipe",
+      "type": "tensor-parallel-serving",
+      "tasks": [
+        "sglang-omni",
+        "inference",
+        "tensor-parallel",
+        "rccl",
+        "asr"
+      ],
+      "summary": "MiniCPM-o 4.5 non-session text-output and transcription service with a fixed stage placement on one or two K500SM_AI cards, explicit process memory reservations, RCCL and Decode graph comparison.",
+      "source_repo": "tyui99/k100-omni-asr",
+      "repo_path": "experiments/tp2",
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/2ec4885015bceef1b63860e9aaeff59c4a8b32ab/experiments/tp2/README.md",
+      "reference_metrics": "DTK 26.04, BF16 MiniCPM-o 4.5. C4 text TP1/TP2 graph 58.36/94.46 tokens/s (two runs each), TP2 eager 47.12 tokens/s (one run). 320 measured requests, text and Chinese matched across arms; English small-set errors differed. Non-session text-output scope.",
+      "verified_by": "local-hw"
     }
   ]
 }
