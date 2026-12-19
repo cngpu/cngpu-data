@@ -103,8 +103,8 @@
       "summary": "Two-rank distributed spectral prediction proxy with fixed global batch and update count, rank-wise parameter equality checks, native and fused AdamW and a DDP bucket overlap comparison.",
       "source_repo": "tyui99/k100-omni-asr",
       "repo_path": "experiments/ddp",
-      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/b2d19741a2992188c5aeff824ac52141fd4cc810/experiments/ddp/README.md",
-      "reference_metrics": "Two K500SM_AI, DTK 26.04, global batch 8, 128 steps, two seeds. Native/fused DDP 14.06/11.64 ms per step; same-topology losses and final updates equal. Fused 128/25 MiB buckets 12.07/11.64 ms, measured DDP overlap 0.02/1.40 ms. Single fused 5.08 ms, so DDP is slower at this fixed batch.",
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/06f61da00472849d573e0f0519d28b12b8ba4d8d/experiments/ddp/README.md",
+      "reference_metrics": "Two K500SM_AI, DTK 26.04, global batch 8, 128 steps, two seeds. Native/fused DDP 14.06/11.64 ms per step; same-topology losses and final updates equal. Fused 128/25 MiB buckets 12.07/11.64 ms, measured DDP overlap 0.02/1.40 ms. Single fused 5.08 ms, so DDP is slower at this fixed batch. At fixed global batch 32, DDP fused 13.34 ms vs single fused 10.29 ms; 25/128 MiB overlap 2.17/0.02 ms. All 48 same-topology trajectory checks passed across both batch sizes.",
       "verified_by": "local-hw"
     },
     {
