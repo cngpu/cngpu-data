@@ -6,14 +6,14 @@
   "arch": "DTK · 类 ROCm · gfx928 · 120 CU",
   "projects": [
     {
-      "name": "k100-omni-asr",
-      "repo": "https://github.com/tyui99/k100-omni-asr",
+      "name": "hygon-k500-infra",
+      "repo": "https://github.com/tyui99/hygon-k500-infra",
       "maintainers": [
         "tyui99"
       ],
       "status": "verified",
       "verifiedAt": "2026-12-15",
-      "summary": "海光 K500SM_AI 单卡 SGLang-Omni 语音推理：Qwen3-ASR-0.6B 部署复现、1.7B 中英文 SeedTTS 评测与逐样本转写对照。",
+      "summary": "海光 K500SM_AI 训推基础设施：Qwen3-ASR-0.6B 部署复现、1.7B 中英文 SeedTTS 评测与逐样本转写对照。",
       "scope": [
         "语音识别",
         "模型适配",
@@ -35,27 +35,27 @@
       "links": [
         {
           "label": "1.7B 评测与配对复现",
-          "url": "https://github.com/tyui99/k100-omni-asr/blob/a09d2e2750a43076a34d2b65b62e22c67946a86c/experiments/qkv/paired.md"
+          "url": "https://github.com/tyui99/hygon-k500-infra/blob/a09d2e2750a43076a34d2b65b62e22c67946a86c/experiments/qkv/paired.md"
         },
         {
           "label": "并发转写对照",
-          "url": "https://github.com/tyui99/k100-omni-asr/blob/ca8a7dfb38d2c2a774baf1733be475b38f60c51a/results/encoder/README.md"
+          "url": "https://github.com/tyui99/hygon-k500-infra/blob/ca8a7dfb38d2c2a774baf1733be475b38f60c51a/results/encoder/README.md"
         },
         {
           "label": "项目地址",
-          "url": "https://github.com/tyui99/k100-omni-asr"
+          "url": "https://github.com/tyui99/hygon-k500-infra"
         },
         {
           "label": "真机记录",
-          "url": "https://github.com/tyui99/k100-omni-asr/blob/main/results/README.md"
+          "url": "https://github.com/tyui99/hygon-k500-infra/blob/main/results/README.md"
         },
         {
           "label": "安装与复现",
-          "url": "https://github.com/tyui99/k100-omni-asr/blob/main/docs/reproduction.md"
+          "url": "https://github.com/tyui99/hygon-k500-infra/blob/main/docs/reproduction.md"
         },
         {
           "label": "故障与补丁",
-          "url": "https://github.com/tyui99/k100-omni-asr/blob/main/docs/patches.md"
+          "url": "https://github.com/tyui99/hygon-k500-infra/blob/main/docs/patches.md"
         }
       ]
     }
