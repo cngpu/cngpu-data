@@ -61,7 +61,7 @@
       "summary": "Fixed FP32 AdamW parameters with BF16 autocast on a small public-audio spectral prediction workload. The candidate fuses weight decay and moment/denominator operations while retaining native foreach addcdiv. Limited to the documented shapes and optimizer settings.",
       "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/adamw",
-      "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full training and distributed training unverified. Independent second-device reproduction: 32/32 matched trajectory checks; cold/warm cycle reductions 22.6%/26.3%.",
+      "reference_metrics": "Fixed 128-step proxy, four seeds with two mirrored pairs per seed: cold cycle 1391.07 to 1085.91 ms; warm cycle 1155.54 to 843.44 ms. Matching measured losses and final updates within the documented runs. Full-model training unverified; DDP proxy is recorded separately. Independent second-device reproduction: 32/32 matched trajectory checks; cold/warm cycle reductions 22.6%/26.3%.",
       "verified_by": "local-hw",
       "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/d9952dc0aede6bfd3fafad5a72de691a7771ddc1/experiments/adamw/README.md"
     },
@@ -100,32 +100,33 @@
         "adamw",
         "pytorch"
       ],
-      "summary": "Two-rank distributed spectral prediction proxy with fixed global batch and update count, rank-wise parameter equality checks, native and fused AdamW and a DDP bucket overlap comparison.",
+      "summary": "Two-rank distributed spectral prediction proxy with fixed global batch 8/32/64/128 and update count, rank-wise parameter equality checks, native and fused AdamW, and DDP bucket overlap comparison.",
       "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/ddp",
-      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/06f61da00472849d573e0f0519d28b12b8ba4d8d/experiments/ddp/README.md",
-      "reference_metrics": "Two K500SM_AI, DTK 26.04, global batch 8, 128 steps, two seeds. Native/fused DDP 14.06/11.64 ms per step; same-topology losses and final updates equal. Fused 128/25 MiB buckets 12.07/11.64 ms, measured DDP overlap 0.02/1.40 ms. Single fused 5.08 ms, so DDP is slower at this fixed batch. At fixed global batch 32, DDP fused 13.34 ms vs single fused 10.29 ms; 25/128 MiB overlap 2.17/0.02 ms. All 48 same-topology trajectory checks passed across both batch sizes.",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/9c7bcd92250da3a2896c4f26c32f143e707b933d/experiments/ddp/README.md",
+      "reference_metrics": "Two K500SM_AI, DTK 26.04, 128 steps, two seeds: at batch 8/32/64/128, fused single/DDP (25 MiB) step times 5.08/11.64, 10.29/13.34, 15.63/16.00, 25.82/21.13 ms. At batch 128, 1.22x speedup, 25/128 MiB DDP overlap 4.46/0.02 ms. All 96 same-topology trajectory checks passed; cross-topology batch 128 maximum relative train-loss difference 13.56%, final validation difference 0.92%. Proxy scope; full-model training unverified.",
       "verified_by": "local-hw"
     },
     {
       "id": "k500-minicpmo-tp2-serving",
       "card": "dcu-k500sm-ai",
-      "title": "K500 MiniCPM-o tensor-parallel serving recipe",
-      "name": "K500 MiniCPM-o tensor-parallel serving recipe",
+      "title": "K500 MiniCPM-o two-card serving recipe",
+      "name": "K500 MiniCPM-o two-card serving recipe",
       "kind": "recipe",
       "type": "tensor-parallel-serving",
       "tasks": [
         "sglang-omni",
         "inference",
         "tensor-parallel",
+        "replicas",
         "rccl",
         "asr"
       ],
-      "summary": "MiniCPM-o 4.5 non-session text-output and transcription service with a fixed stage placement on one or two K500SM_AI cards, explicit process memory reservations, RCCL and Decode graph comparison.",
+      "summary": "MiniCPM-o 4.5 non-session text-output and transcription service with explicit stage memory reservations, single-card, TP2 and dual independent replicas, static Decode graphs, checkpoint staging and an equal-load ABBA comparison.",
       "source_repo": "tyui99/hygon-k500-infra",
-      "repo_path": "experiments/tp2",
-      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/2ec4885015bceef1b63860e9aaeff59c4a8b32ab/experiments/tp2/README.md",
-      "reference_metrics": "DTK 26.04, BF16 MiniCPM-o 4.5. C4 text TP1/TP2 graph 58.36/94.46 tokens/s (two runs each), TP2 eager 47.12 tokens/s (one run). 320 measured requests, text and Chinese matched across arms; English small-set errors differed. Non-session text-output scope.",
+      "repo_path": "experiments/replicas",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/de165b23bf08e82fd0d97ee21dd4747886e30b97/experiments/replicas/README.md",
+      "reference_metrics": "DTK 26.04, BF16 MiniCPM-o 4.5. Two cards, fixed capacity 8, ABBA, 384/384 measured requests. C8 text TP2/dual TP1: 168.53/117.39 token/s; TTFT P95 0.238/0.254 s; E2E P95 2.369/3.293 s. Text 192/192 exact; Chinese normalized transcripts matched; English C4 errors higher for TP2 in the small set. Non-session text-output scope.",
       "verified_by": "local-hw"
     }
   ]
