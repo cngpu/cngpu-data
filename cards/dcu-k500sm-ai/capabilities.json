@@ -85,6 +85,27 @@
       "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/12050711e9e28d2d9b6358927ac7e94a377ce80d/experiments/communication/README.md",
       "reference_metrics": "Two K500SM_AI, DTK 26.04: 64 MiB HIP peer copy 13.75–13.80 GB/s, FP32 AllReduce 11.12 GB/s; 4 KiB BF16 AllReduce with input copy under graph replay 118.40 to 56.69 us. Isolated microbenchmarks, no model TP or distributed training claim.",
       "verified_by": "local-hw"
+    },
+    {
+      "id": "k500-ddp-training-diagnostic",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 fixed-global-batch DDP training diagnostic",
+      "name": "K500 fixed-global-batch DDP training diagnostic",
+      "kind": "recipe",
+      "type": "distributed-training-diagnostic",
+      "tasks": [
+        "training",
+        "ddp",
+        "rccl",
+        "adamw",
+        "pytorch"
+      ],
+      "summary": "Two-rank distributed spectral prediction proxy with fixed global batch and update count, rank-wise parameter equality checks, native and fused AdamW and a DDP bucket overlap comparison.",
+      "source_repo": "tyui99/k100-omni-asr",
+      "repo_path": "experiments/ddp",
+      "install": "Follow https://github.com/tyui99/k100-omni-asr/blob/b2d19741a2992188c5aeff824ac52141fd4cc810/experiments/ddp/README.md",
+      "reference_metrics": "Two K500SM_AI, DTK 26.04, global batch 8, 128 steps, two seeds. Native/fused DDP 14.06/11.64 ms per step; same-topology losses and final updates equal. Fused 128/25 MiB buckets 12.07/11.64 ms, measured DDP overlap 0.02/1.40 ms. Single fused 5.08 ms, so DDP is slower at this fixed batch.",
+      "verified_by": "local-hw"
     }
   ]
 }
