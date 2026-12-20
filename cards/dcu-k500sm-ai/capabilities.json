@@ -107,14 +107,14 @@
         "adamw",
         "pytorch"
       ],
-      "summary": "Two-rank distributed spectral prediction proxy with fixed global batch 8/32/64/128 and update count, rank-wise parameter equality checks, native and fused AdamW, and DDP bucket overlap comparison.",
+      "summary": "Two-rank spectral prediction proxy with fixed global batch 8/32/64/128, rank equality checks, fused AdamW, DDP bucket overlap, BF16 shape diagnostics and fixed local microbatch.",
       "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/ddp",
-      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/9c7bcd92250da3a2896c4f26c32f143e707b933d/experiments/ddp/README.md",
-      "reference_metrics": "Two K500SM_AI, DTK 26.04, 128 steps, two seeds: at batch 8/32/64/128, fused single/DDP (25 MiB) step times 5.08/11.64, 10.29/13.34, 15.63/16.00, 25.82/21.13 ms. At batch 128, 1.22x speedup, 25/128 MiB DDP overlap 4.46/0.02 ms. All 96 same-topology trajectory checks passed; cross-topology batch 128 maximum relative train-loss difference 13.56%, final validation difference 0.92%. Proxy scope; full-model training unverified.",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/aaa9886d404b99972b2a0b147de38c5e0c868004/experiments/ddp/numerics.md",
+      "reference_metrics": "Two K500SM_AI, DTK 26.04, 128 steps, two seeds. At global batch 8/32/64/128, fused single/DDP (25 MiB) step times 5.08/11.64, 10.29/13.34, 15.63/16.00, 25.82/21.13 ms; 96 same-topology checks passed. At batch 128, 25/128 MiB bucket overlap 4.46/0.02 ms. New fixed microbatch 64: single/DDP 29.61/21.14 ms, all training and validation losses and final updates exactly equal across device counts for both seeds. BF16 full128 vs local64 differs in forward and weight gradients; explicit FP32 RCCL and DDP gradients matched at first step. Proxy scope.",
       "verified_by": "local-hw",
-      "snippet": "# In PUBLIC_AUDIO_DIR, set REPO and expose exactly two allocated idle cards. Run the documented single-card baseline with the same batch first.\nPYTHONPATH=\"$REPO/experiments/adamw:$PYTHONPATH\" python -m torch.distributed.run --nnodes=1 --nproc-per-node=2 --master-addr=127.0.0.1 --master-port=23913 \"$REPO/experiments/ddp/train.py\" --global-batch 128 --output ddp",
-      "verify_cmd": "cd \"$PUBLIC_AUDIO_DIR\" && HIP_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES= python \"$REPO/experiments/ddp/compare.py\" single ddp"
+      "snippet": "# In prepared PUBLIC_AUDIO_DIR, set REPO and expose exactly two allocated idle cards. Run single-fixed as in the pinned guide first.\ncd \"$PUBLIC_AUDIO_DIR\"\nPYTHONPATH=\"$REPO/experiments/adamw:$PYTHONPATH\" python -m torch.distributed.run --nnodes=1 --nproc-per-node=2 --master-addr=127.0.0.1 --master-port=23944 \"$REPO/experiments/ddp/microbatch.py\" --output ddp-fixed",
+      "verify_cmd": "cd \"$PUBLIC_AUDIO_DIR\" && HIP_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES= python \"$REPO/experiments/ddp/compare.py\" single-fixed/fixed64 ddp-fixed/fixed64"
     },
     {
       "id": "k500-minicpmo-tp2-serving",
