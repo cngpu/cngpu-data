@@ -1,0 +1,46 @@
+{
+  "id": "metax-mars-x203",
+  "vendor": "沐曦",
+  "vendorEn": "MetaX",
+  "model": "Mars X203",
+  "arch": "HPCC · 64 GB HBM2e",
+  "projects": [
+    {
+      "name": "sglang-muxi",
+      "repo": "https://github.com/KamijoToma/sglang-muxi",
+      "maintainers": ["KamijoToma"],
+      "status": "verified",
+      "verifiedAt": "2026-12-22",
+      "summary": "沐曦 Mars X203 的 SGLang 社区适配，覆盖 PyHCCL CUDA Graph、Qwen4、QSA/GDN/MoE Triton 内核、DFlash2 和在线 W8A16 MoE 量化。",
+      "scope": ["推理加速", "模型适配", "融合算子", "多卡通信", "量化推理", "长上下文"],
+      "frameworks": ["SGLang", "PyTorch", "Triton", "HPCC", "PyHCCL"],
+      "highlights": [
+        "在 Mars X203（HPCC 3.5.3.18、KMD 3.6.11、PyTorch 2.6.0+mars3.5.3.9、Mars Triton 3.0.0）上提供 Qwen4-35B-A3B TP2/TP4 启动方案与 PyHCCL CUDA Graph 适配。",
+        "Qwen4-35B-A3B TP2 BF16 实测单流 decode 85.52–87.00 tok/s，W8A16 + MTP 实测 82.88–83.63 tok/s，并记录 B=32/B=204 聚合吞吐和显存条件。",
+        "TP2 W8A16 长上下文实测覆盖 10K–200K token，200K follow-up decode 42.72 tok/s；DFlash2 speculative decode 达 173.79 tok/s，具体配置与限制见 README_MUXI.md。"
+      ],
+      "links": [
+        {"label": "构建、启动与实测说明 (README_MUXI.md)", "url": "https://github.com/KamijoToma/sglang-muxi/blob/sglang-muxi/README_MUXI.md"},
+        {"label": "仓库 README", "url": "https://github.com/KamijoToma/sglang-muxi/blob/sglang-muxi/README.md"}
+      ]
+    },
+    {
+      "name": "llama.cpp-muxi",
+      "repo": "https://github.com/KamijoToma/llama.cpp-muxi",
+      "maintainers": ["KamijoToma"],
+      "status": "wip",
+      "summary": "沐曦 Mars X203（HPCC cu-bridge）的 llama.cpp 社区适配，含 X203 解码与预填充核、MarsLink P2P 和图内分片 GPU 采样；复现基准文档继续整理中。",
+      "scope": ["推理加速", "模型适配", "融合算子", "多卡通信", "量化推理"],
+      "frameworks": ["llama.cpp", "HPCC"],
+      "highlights": [
+        "基于 ggml-org/llama.cpp@4a31d3ebe，新增 -DGGML_HPCC=ON / -DGGML_HPCC_HCCL=ON 独立 cu-bridge 构建与 X203 Q4_K MoE / Q8_0 / hcBLAS 预填充核。",
+        "实现 2/4/8 卡 MarsLink P2P One-Shot AllReduce、64 槽位 Meta Whole-Graph LRU 缓存与图内分片 GPU 采样。",
+        "8×Mars X203（64 GiB HBM2e）实测 Qwen4-35B-A3B-Q4_K_M，TP2 C=16 稳态 436.08 tok/s（Greedy）/ 417.73 tok/s（top_k=40）；完整 SDK/驱动版本与压测复现脚本仍在补齐。"
+      ],
+      "links": [
+        {"label": "构建与实测说明 (README_MUXI.md)", "url": "https://github.com/KamijoToma/llama.cpp-muxi/blob/llama.cpp-muxi/README_MUXI.md"}
+      ]
+    }
+  ],
+  "upstream": []
+}
