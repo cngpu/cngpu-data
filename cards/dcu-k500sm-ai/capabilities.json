@@ -158,10 +158,10 @@
       "summary": "Full-parameter Qwen3-ASR-0.6B-hf supervised training on pinned public FLEURS audio, global target-token loss normalization, matched local microbatch, DDP communication and optimizer diagnostics.",
       "source_repo": "tyui99/hygon-k500-infra",
       "repo_path": "experiments/asr_ddp",
-      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/6927165ac4d2f66c03dd9c9466ebbaaba33e2ce2/experiments/asr_ddp/README.md",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/add1d0bfa459b656f2444d94424285ecea20be6c/experiments/asr_ddp/README.md",
       "snippet": "# Prepare public audio and the pinned HF model. Set REPO, MODEL_DIR and PUBLIC_AUDIO_DIR.\n# Use idle allocated cards: SINGLE_GPU for smoke, TWO_GPUS (comma-separated IDs) for verification.\ncd \"$PUBLIC_AUDIO_DIR\" && HIP_VISIBLE_DEVICES=\"$SINGLE_GPU\" CUDA_VISIBLE_DEVICES=\"$SINGLE_GPU\" python \"$REPO/experiments/asr_ddp/train.py\" --model \"$MODEL_DIR\" --phase smoke --batch 4 --micro 2 --steps 2",
       "verify_cmd": "cd \"$PUBLIC_AUDIO_DIR\" && HIP_VISIBLE_DEVICES=\"$TWO_GPUS\" CUDA_VISIBLE_DEVICES=\"$TWO_GPUS\" python -m torch.distributed.run --nnodes=1 --nproc-per-node=2 --master-addr=127.0.0.1 --master-port=23956 \"$REPO/experiments/asr_ddp/train.py\" --model \"$MODEL_DIR\" --phase parity --batch 8 --micro 4 --steps 6",
-      "reference_metrics": "K500SM_AI, DTK 26.04, DAS torch 2.9, Transformers 5.19.0, 782,426,112 params, BF16 autocast/FP32 params, global batch 8, local microbatch 4, six updates, two seeds. Single/DDP 1396.65/970.89 ms per step, 5.72/8.24 samples/s, 20407/20331 MiB peak allocated per card. Matched train losses; cross-topology first-gradient relative L2 <=1.07e-7, final-update <=4.48e-5, final validation relative difference <=0.169%. 32 system-diagnostic runs; small public-audio subset, no generalization conclusion.",
+      "reference_metrics": "K500SM_AI, DTK 26.04, DAS torch 2.9, Transformers 5.19.0, 782,426,112 params, BF16 autocast/FP32 params, global batch 8, local microbatch 4, six updates, two seeds. Paired FLEURS rerun, matched local microbatch: single/DDP 1459.11/991.48 ms per step. Equal recorded training losses; cross-topology holdout loss relative difference up to 1.65%. Separate DDP ABBA/BAAB: foreach vs matched AdamW 998.89/905.87 ms per step, max update relative L2 difference 9.09e-08. Small public subset; no convergence claim.",
       "verified_by": "local-hw"
     }
   ]
